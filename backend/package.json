@@ -4,14 +4,18 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "build": "node --check server.js && node --check modules/order/orderController.js && node --check modules/analytics/analyticsController.js && node node_modules/prisma/build/index.js validate --schema prisma/schema.prisma",
-    "start": "nodemon server.js",
+    "build": "node --check server.js && node --check modules/order/orderController.js && node --check modules/analytics/analyticsController.js && npx prisma generate && npx prisma validate --schema prisma/schema.prisma",
+    "dev": "nodemon server.js",
+    "start": "node server.js",
     "run": "node server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "StockPilot inventory management API",
+  "engines": {
+    "node": ">=18.18.0"
+  },
   "dependencies": {
     "@prisma/client": "^6.4.1",
     "bcryptjs": "^3.0.2",

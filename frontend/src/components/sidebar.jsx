@@ -51,6 +51,11 @@ export default function Sidebar({ open, setOpen }) {
   ];
 
   const navigation = userRole === "admin" ? adminNavigation : clientNavigation;
+  const handleNavigationClick = () => {
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      setOpen(false);
+    }
+  };
 
   return (
     <aside
@@ -73,7 +78,7 @@ export default function Sidebar({ open, setOpen }) {
           )}
         </div>
         {open && (
-          <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Close navigation" onClick={() => setOpen(false)}>
+          <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Close navigation" aria-expanded={open} onClick={() => setOpen(false)}>
             <span aria-hidden="true">×</span>
           </Button>
         )}
@@ -96,7 +101,7 @@ export default function Sidebar({ open, setOpen }) {
                   }
                   ${!open && "justify-center px-2"}
                 `}
-                onClick={() => setOpen(false)}
+                onClick={handleNavigationClick}
               >
                 <item.icon
                   className={`h-5 w-5 ${

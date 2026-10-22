@@ -23,7 +23,11 @@ app.set("trust proxy", 1);
 //   origin: "http://localhost:5173",
 //   credentials: true
 // }));
-const allowedOrigins = ["http://localhost:5173","https://codeblooded-hackniche3.vercel.app","http://localhost:5174","http://localhost:5175","http://localhost:5176"];
+const allowedOrigins = (process.env.CLIENT_ORIGINS ||
+  "http://localhost:5173,https://codeblooded-hackniche3.vercel.app")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(cors({
   origin: function (origin, callback) {
@@ -80,6 +84,26 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
+app.get("/health", async (_req, res) => {
+  try {
+    await prisma.user.findFirst({ select: { id: true } });
+    res.status(200).json({
+      status: "ok",
+      service: "stockpilot-api",
+      database: "ok",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("Health check database failure:", error);
+    res.status(503).json({
+      status: "degraded",
+      service: "stockpilot-api",
+      database: "unavailable",
+      timestamp: new Date().toISOString(),
+    });
+  }
+});
+
 app.use(async (req, res, next) => {
   if (req.session?.passport?.user && !req.user) {
     try {
@@ -104,5 +128,16 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const PORT = Number(process.env.PORT || 5000);
+const server = app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+const shutdown = async (signal) => {
+  console.log(`${signal} received, shutting down gracefully`);
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+};
+
+process.once("SIGTERM", () => shutdown("SIGTERM"));
+process.once("SIGINT", () => shutdown("SIGINT"));
