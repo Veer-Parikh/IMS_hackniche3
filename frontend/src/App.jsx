@@ -14,6 +14,7 @@ import Analysis from "./pages/analysis";
 import FifoLifo from "./pages/fifo-lifo-dashboard";
 import Map from "./pages/map";
 import Orders from "./pages/orders";
+import Home from "./pages/home";
 
 function App() {
   const { user, loading } = useAuth();
@@ -27,7 +28,13 @@ function App() {
   }
 
   if (!user) {
-    return <Login />;
+    return (
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
   }
 
   return (
